@@ -1,0 +1,26 @@
+{
+  "name": "@vndata/sdk",
+  "version": "0.1.0",
+  "description": "SDK TypeScript/JavaScript cho vndata-api — dữ liệu chứng khoán Việt Nam",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "gen": "openapi-typescript ${VNDATA_URL:-http://127.0.0.1:8080}/v1/openapi.json -o src/schema.d.ts",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/sdk.test.mjs"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.6.3"
+  }
+}
