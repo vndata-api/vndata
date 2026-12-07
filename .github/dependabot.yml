@@ -8,3 +8,8 @@ updates:
     directory: /typescript
     schedule:
       interval: weekly
+    ignore:
+      # openapi-typescript (sinh kiểu từ OpenAPI) yêu cầu peer typescript ^5.
+      # Bỏ dòng này khi openapi-typescript hỗ trợ TypeScript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
