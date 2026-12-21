@@ -90,6 +90,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/credentials/{source}/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mở phiên dữ liệu bằng OTP cho nguồn cần OTP (vd TCBS). Phiên được mã hoá và lưu cùng khoá;
+         *     hết hạn thì gọi lại với OTP mới. Mã OTP không được lưu.
+         */
+        post: operations["open_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/keys": {
         parameters: {
             query?: never;
@@ -125,6 +145,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lab/ideas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách ý tưởng đã đăng ký (mới nhất trước) kèm số lần thử và kết luận gần nhất. */
+        get: operations["list"];
+        put?: never;
+        /**
+         * Khoá phiếu đăng ký mới. Thân giống công cụ MCP `register_idea`
+         *     (`idea`, `hypothesis`, `symbol`, `asset`, `strategy`, `start`, `oos_start`, `end`, `criteria`, `max_trials`…).
+         */
+        post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/ideas/{idea}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phiếu đăng ký và mọi lần chạy (mới nhất trước), mỗi lần kèm kết quả 5 cổng. */
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/ideas/{idea}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chạy kiểm định 5 cổng (giống công cụ MCP `run_gated_backtest`). Mỗi lần chạy đều được ghi lại. */
+        post: operations["run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/market/{asset}/{symbol}/ohlcv": {
         parameters: {
             query?: never;
@@ -151,6 +226,46 @@ export interface paths {
         };
         /** Thông tin người gọi và giấy phép. */
         get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reference/corporate-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sự kiện doanh nghiệp/sự kiện quyền: cổ tức, thưởng, phát hành, niêm yết bổ sung, công bố BCTC,
+         *     giao dịch nội bộ… kèm ngày GDKHQ, ngày chốt và hệ số điều chỉnh giá (nếu có).
+         */
+        get: operations["corporate_actions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reference/securities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh mục/thông tin mã: tên, sàn, loại, ngành ICB, KL niêm yết, lô, ISIN, mệnh giá…
+         *     Mỗi nguồn có một phần; trường nguồn không có thì vắng mặt.
+         */
+        get: operations["securities"];
         put?: never;
         post?: never;
         delete?: never;
@@ -228,6 +343,16 @@ export interface components {
          */
         AssetType: "stock" | "etf" | "fund_certificate" | "warrant" | "bond" | "futures" | "index" | "crypto";
         BacktestConfig: {
+            /**
+             * @description Nến là giá đã điều chỉnh theo sự kiện quyền (SSI, TCBS): nhận diện khoá trần/sàn có dung
+             *     sai thay vì làm tròn bước giá. Máy chủ tự bật theo nguồn dữ liệu.
+             */
+            adjusted_prices?: boolean;
+            /**
+             * @description Cho phép mở vị thế Short (bán khống 1x). Chỉ áp dụng khi `vn_rules == false` (Crypto);
+             *     cổ phiếu Việt Nam luôn chỉ Mua (Long-only).
+             */
+            allow_short?: boolean;
             asset?: components["schemas"]["AssetType"];
             /**
              * Format: double
@@ -271,13 +396,15 @@ export interface components {
         BacktestReq: {
             /** @description stock | etf | index | crypto … */
             asset: string;
-            config?: null | components["schemas"]["BacktestConfig"];
+            config?: components["schemas"]["BacktestConfig"] | null;
             end?: string | null;
             source?: string | null;
             /** @description Mặc định: 2 năm trước `end`. */
             start?: string | null;
-            /** @description Ví dụ `{"type":"sma_cross","fast":20,"slow":50}`, `{"type":"rsi"}`, `{"type":"breakout","entry":20,"exit":10}`,
-             *     `{"type":"macd"}`, `{"type":"bollinger","period":20,"k":2}`, `{"type":"buy_and_hold"}`. */
+            /**
+             * @description Ví dụ `{"type":"sma_cross","fast":20,"slow":50}`, `{"type":"rsi"}`, `{"type":"breakout","entry":20,"exit":10}`,
+             *     `{"type":"macd"}`, `{"type":"bollinger","period":20,"k":2}`, `{"type":"buy_and_hold"}`.
+             */
             strategy: components["schemas"]["StrategySpec"];
             symbol: string;
         };
@@ -321,6 +448,43 @@ export interface components {
             sell_at_floor: number;
             /** @description Lệnh bán phải chờ vì hàng chưa về (T+2). */
             sell_waiting_settlement: number;
+        };
+        /**
+         * @description Một sự kiện doanh nghiệp/sự kiện quyền (tuyến `reference.equity.corporate_actions`):
+         *     chia cổ tức, thưởng, phát hành, niêm yết bổ sung, công bố BCTC, giao dịch nội bộ…
+         */
+        CorporateAction: {
+            /**
+             * Format: date
+             * @description Ngày của sự kiện theo nguồn (SSI `issueDate`: ngày phát hành, ngày họp, ngày trả…).
+             *     Nguồn lọc `start`/`end` theo ngày đưa tin nên ngày này có thể nằm ngoài khoảng hỏi.
+             */
+            event_date?: string | null;
+            /**
+             * Format: date
+             * @description Ngày giao dịch không hưởng quyền.
+             */
+            ex_date?: string | null;
+            exchange?: components["schemas"]["Exchange"] | null;
+            /**
+             * Format: double
+             * @description Hệ số nguồn đi kèm sự kiện quyền. Với SSI là hệ số điều chỉnh giá
+             *     (vd thưởng cổ phiếu 10% → 0.9091 = 1/1,1).
+             */
+            ratio?: number | null;
+            /**
+             * Format: date
+             * @description Ngày đăng ký cuối cùng (chốt quyền).
+             */
+            record_date?: string | null;
+            symbol: string;
+            /** @description Tiêu đề sự kiện như nguồn công bố. */
+            title: string;
+        };
+        CorporateActionsResponse: {
+            /** @description Mới nhất trước. */
+            data: components["schemas"]["CorporateAction"][];
+            provenance: components["schemas"]["Provenance"];
         };
         CreateKeyReq: {
             /** Format: int32 */
@@ -392,7 +556,7 @@ export interface components {
             /** Format: int32 */
             max_users?: number | null;
             scopes: components["schemas"]["Scope"][];
-            user?: null | components["schemas"]["User"];
+            user?: components["schemas"]["User"] | null;
         };
         Metrics: {
             /**
@@ -429,8 +593,17 @@ export interface components {
             data: components["schemas"]["Bar"][];
             provenance: components["schemas"]["Provenance"];
         };
+        OpenSessionReq: {
+            /** @description Mã OTP lấy từ ứng dụng của công ty chứng khoán (vd iOTP trong app TCInvest). */
+            otp: string;
+        };
         /** @description Truy vết nguồn gốc gắn trên mọi phản hồi dữ liệu. */
         Provenance: {
+            /**
+             * @description Chỉ với nến: `true` = giá đã điều chỉnh theo sự kiện quyền, `false` = giá gốc.
+             *     Vắng mặt khi không áp dụng (crypto, dữ liệu không phải giá).
+             */
+            adjusted?: boolean | null;
             /** Format: date-time */
             fetched_at: string;
             /** @description Tên tuyến dữ liệu, ví dụ `market.equity.ohlcv`. */
@@ -455,11 +628,68 @@ export interface components {
             pattern: string;
             sources: string[];
         };
+        RunReq: {
+            /** @description Bỏ trống để dùng tham số đã đăng ký; chỉ được đổi tham số, không đổi `type`. */
+            strategy?: Record<string, never> | null;
+        };
         /**
          * @description Quyền của API key.
          * @enum {string}
          */
         Scope: "read" | "admin";
+        SecuritiesResponse: {
+            data: components["schemas"]["SecurityInfo"][];
+            provenance: components["schemas"]["Provenance"];
+        };
+        /**
+         * @description Thông tin một mã trong danh mục mã (tuyến `reference.equity.list`).
+         *     Mỗi nguồn có một phần: trường nguồn không cung cấp thì để trống (`null`, không xuất hiện).
+         */
+        SecurityInfo: {
+            exchange?: components["schemas"]["Exchange"] | null;
+            /**
+             * Format: double
+             * @description Giá thực hiện (chứng quyền, VND).
+             */
+            exercise_price?: number | null;
+            /** @description Tỷ lệ chuyển đổi (chứng quyền), dạng nguồn trả, vd `"5:1"`. */
+            exercise_ratio?: string | null;
+            /** @description Mã ngành ICB (cấp chi tiết nhất nguồn có). */
+            icb_code?: string | null;
+            icb_name?: string | null;
+            isin?: string | null;
+            /**
+             * Format: double
+             * @description Khối lượng niêm yết (cổ phiếu/chứng chỉ quỹ).
+             */
+            listed_shares?: number | null;
+            /** Format: date */
+            listing_date?: string | null;
+            /** Format: int32 */
+            lot_size?: number | null;
+            /**
+             * Format: date
+             * @description Ngày đáo hạn (chứng quyền, phái sinh, trái phiếu).
+             */
+            maturity_date?: string | null;
+            /** @description Tên tiếng Việt. */
+            name?: string | null;
+            name_en?: string | null;
+            /**
+             * Format: double
+             * @description Mệnh giá (VND).
+             */
+            par_value?: number | null;
+            symbol: string;
+            type?: components["schemas"]["AssetType"] | null;
+            /** @description Mã cơ sở (chứng quyền). */
+            underlying_symbol?: string | null;
+        };
+        SessionStatus: {
+            /** Format: date-time */
+            expires_at?: string | null;
+            source: string;
+        };
         /** @description Nguồn nào đã bị bỏ qua và vì sao. */
         Skipped: {
             code: components["schemas"]["ErrorCode"];
@@ -474,13 +704,23 @@ export interface components {
             name: string;
             needs_credentials: boolean;
             routes: string[];
+            /**
+             * Format: date-time
+             * @description Hạn phiên đang lưu (chỉ với nguồn mở phiên bằng OTP).
+             */
+            session_expires_at?: string | null;
+            /** @description Nguồn phải mở phiên bằng OTP (vd TCBS): nhãn ô nhập OTP; `null` nếu không cần. */
+            session_otp_label?: string | null;
         };
         SourcesResponse: {
             /** @description Quy tắc định tuyến, từ cụ thể đến tổng quát. */
             rules: components["schemas"]["RuleInfo"][];
             sources: components["schemas"]["SourceInfo"][];
         };
-        /** @description Mô tả chiến lược, ví dụ `{"type":"rsi","period":14,"oversold":30,"overbought":70}`. */
+        /**
+         * @description Mô tả chiến lược, ví dụ `{"type":"ema_cross","fast":50,"slow":200}`, `{"type":"macd"}`,
+         *     `{"type":"rsi","period":14,"oversold":30,"overbought":70}`, `{"type":"supertrend","period":10,"multiplier":3}`.
+         */
         StrategySpec: {
             /** @enum {string} */
             type: "buy_and_hold";
@@ -489,6 +729,11 @@ export interface components {
             slow: number;
             /** @enum {string} */
             type: "sma_cross";
+        } | {
+            fast: number;
+            slow: number;
+            /** @enum {string} */
+            type: "ema_cross";
         } | {
             /** Format: double */
             overbought?: number;
@@ -514,6 +759,53 @@ export interface components {
             period?: number;
             /** @enum {string} */
             type: "bollinger";
+        } | {
+            /** Format: double */
+            multiplier?: number;
+            period?: number;
+            /** @enum {string} */
+            type: "supertrend";
+        } | {
+            d_period?: number;
+            k_period?: number;
+            /** Format: double */
+            overbought?: number;
+            /** Format: double */
+            oversold?: number;
+            /** @enum {string} */
+            type: "stochastic";
+        } | {
+            period?: number;
+            /** Format: double */
+            threshold?: number;
+            /** @enum {string} */
+            type: "adx_trend";
+        } | {
+            fast?: number;
+            /** Format: double */
+            rsi_buy?: number;
+            rsi_period?: number;
+            /** Format: double */
+            rsi_sell?: number;
+            slow?: number;
+            /** @enum {string} */
+            type: "ema_rsi";
+        } | {
+            fast?: number;
+            /** Format: double */
+            rsi_buy?: number;
+            rsi_period?: number;
+            /** Format: double */
+            rsi_sell?: number;
+            signal?: number;
+            slow?: number;
+            /** @enum {string} */
+            type: "macd_rsi";
+        } | {
+            mode?: string;
+            strategies: components["schemas"]["StrategySpec"][];
+            /** @enum {string} */
+            type: "combo";
         };
         Trade: {
             /** Format: double */
@@ -528,13 +820,15 @@ export interface components {
             exit_time?: string | null;
             /**
              * Format: double
-             * @description Lãi/lỗ sau phí và thuế (VND).
+             * @description Lãi/lỗ sau phí và thuế.
              */
             pnl?: number | null;
             /** Format: double */
             quantity: number;
             /** Format: double */
             return_pct?: number | null;
+            /** @description Chiều giao dịch: `"long"` (Mua) hoặc `"short"` (Bán khống — chỉ có ở Crypto). */
+            side: string;
         };
         User: {
             /** Format: date-time */
@@ -705,6 +999,40 @@ export interface operations {
             };
         };
     };
+    open_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Mã nguồn, ví dụ tcbs */
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenSessionReq"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionStatus"];
+                };
+            };
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     list_keys: {
         parameters: {
             query?: never;
@@ -763,6 +1091,114 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `{ideas:[{idea, symbol, strategy, runs, trials, max_trials, oos_views, last_verdict, …}]}` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": unknown;
+            };
+        };
+        responses: {
+            /** @description Phiếu đã khoá */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Phiếu đăng ký + lịch sử chạy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunReq"];
+            };
+        };
+        responses: {
+            /** @description Kết quả từng cổng + kết luận */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
             };
         };
     };
@@ -830,6 +1266,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    corporate_actions: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Lọc một mã (tối đa 186 ngày); bỏ trống = toàn thị trường (tối đa 31 ngày).
+                 *     SSI cho 1 lần gọi/giây, 5 ngày mỗi lần: khoảng dài phải chờ (186 ngày ≈ 40 giây).
+                 */
+                symbol?: string | null;
+                /** @description `YYYY-MM-DD`, theo ngày nguồn đưa tin. Mặc định: 30 ngày trước `end`. */
+                start?: string | null;
+                /** @description `YYYY-MM-DD` (tính cả ngày này). Mặc định: hôm nay. */
+                end?: string | null;
+                source?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorporateActionsResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    securities: {
+        parameters: {
+            query?: {
+                /** @description Một mã, vd `FPT`. */
+                symbol?: string | null;
+                /** @description Cả sàn: `HOSE HNX UPCOM DERIVATIVE`. */
+                exchange?: string | null;
+                /** @description Các mã trong một rổ chỉ số, vd `VN30`. */
+                index?: string | null;
+                /** @description Chỉ định nguồn (không dùng dự phòng). */
+                source?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecuritiesResponse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            424: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };

@@ -169,7 +169,8 @@ print("Lời/lỗ:", kq["result"]["metrics"]["total_return_pct"], "%")
 ```
 
 Ở đây cách mua bán là *"mua khi đường giá trung bình 20 phiên cắt lên trên đường 50 phiên, bán khi cắt xuống"*.
-Các cách có sẵn: `buy_and_hold`, `sma_cross`, `rsi`, `breakout`, `macd`, `bollinger`.
+Các cách có sẵn: `buy_and_hold`, `sma_cross`, `ema_cross`, `rsi`, `breakout`, `macd`, `bollinger`,
+`supertrend`, `stochastic`, `adx_trend`, `ema_rsi`, `macd_rsi`, `combo`.
 
 > ⚠️ Kết quả trong quá khứ **không bảo đảm** tương lai. vndata là công cụ học và nghiên cứu,
 > **không** khuyên bạn mua hay bán mã nào.

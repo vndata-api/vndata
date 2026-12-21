@@ -29,7 +29,8 @@ r["result"]["metrics"]["total_return_pct"]
 - Cột trả về: `time` (UTC), `open`, `high`, `low`, `close`, `volume`. Giá cổ phiếu tính bằng VND.
 - `interval`: `1m 5m 15m 30m 1H 4H 1D 1W 1M` (m = phút, M = tháng).
 - `length`: số nến (`100`, `"100b"`) hoặc khoảng thời gian (`"10d"`, `"2W"`, `"3M"`, `"1Y"`).
-- Chiến lược backtest: `buy_and_hold`, `sma_cross`, `rsi`, `breakout`, `macd`, `bollinger`.
+- Chiến lược backtest: `buy_and_hold`, `sma_cross`, `ema_cross`, `rsi`, `breakout`, `macd`, `bollinger`,
+  `supertrend`, `stochastic`, `adx_trend`, `ema_rsi`, `macd_rsi`, `combo`.
 - Lỗi ném `VndataError` với `code` ổn định (`VNDATA_*`) và `hint` hướng dẫn cách sửa.
 - Không cài pandas: `ohlcv()` trả danh sách dict.
 
