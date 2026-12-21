@@ -2,6 +2,20 @@
 
 Repo này chứa SDK gọi **vndata-api** — máy chủ dữ liệu chứng khoán Việt Nam mà người dùng tự chạy.
 
+## Khi người dùng nhờ cài vndata
+
+1. Kiểm tra đã cài chưa: `vndata-api --version`. Có rồi thì bỏ qua bước 2 (muốn cập nhật thì chạy lại đúng lệnh cài).
+2. Nói cho người dùng biết sẽ chạy lệnh nào, rồi cài (không cần quyền quản trị; script kiểm mã băm SHA-256):
+   - Windows (PowerShell): `irm https://vndatahub.com/install.ps1 | iex`
+   - macOS, Linux: `curl -fsSL https://vndatahub.com/install.sh | sh`
+3. Kích hoạt: người dùng lấy token miễn phí ở https://vndatahub.com/tai-khoan rồi **tự chạy** `vndata-api activate <token>` trong
+   terminal của họ. Token giống mật khẩu: đừng bảo họ dán vào ô chat.
+4. Mở terminal mới, chạy `vndata-api`. Chương trình in liên kết `http://127.0.0.1:8080/#key=…` để vào trang quản lý; không chép
+   liên kết này đi nơi khác vì nó chứa khoá đăng nhập.
+5. Trong trang quản lý: **Nguồn dữ liệu** để nối khoá Open API, **Kết nối trợ lý AI** để lấy cấu hình MCP.
+
+Tài liệu: https://vndatahub.com/docs (bản cho AI: https://vndatahub.com/llms.txt).
+
 ## Khi viết mã dùng SDK
 
 - Đọc cấu hình từ biến môi trường `VNDATA_URL` và `VNDATA_API_KEY`. **Không** chép khoá vào mã, notebook hay file commit.

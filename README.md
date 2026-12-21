@@ -20,16 +20,34 @@ Hãy tưởng tượng:
 ```
 
 Repo này **miễn phí và mở cho mọi người** (giấy phép MIT): ai cũng được xem, dùng, sửa.
-Phần "kho" vndata-api là phần mềm riêng, có **dùng thử miễn phí** tại **[vndatahub.com](https://vndatahub.com)**.
+Phần "kho" vndata-api là phần mềm riêng, **miễn phí**, tải tại **[vndatahub.com](https://vndatahub.com)**.
 
 ## 2. Bạn cần chuẩn bị gì?
 
 | Cần có | Để làm gì | Lấy ở đâu |
 |---|---|---|
 | Một máy tính (Windows, macOS hoặc Linux) | Chạy mọi thứ | Máy bạn đang dùng |
-| **vndata-api** đang chạy | "Kho dữ liệu" | Đăng ký dùng thử tại [vndatahub.com](https://vndatahub.com), cài theo hướng dẫn kèm theo |
+| **vndata-api** đang chạy | "Kho dữ liệu" | Cài bằng một dòng lệnh, xem ngay bên dưới |
 | **Python** | Ngôn ngữ để viết vài dòng lệnh | Tải miễn phí tại [python.org/downloads](https://www.python.org/downloads/) — khi cài trên Windows, **nhớ tick ô "Add Python to PATH"** |
 | **API key** | "Chìa khoá" để chiếc điều khiển được phép hỏi kho | Mở trang quản lý vndata-api → **Người dùng & API key** → **Tạo key** (chọn quyền *chỉ đọc*) |
+
+**Cài vndata-api:** mở cửa sổ gõ lệnh (xem Bước 1 bên dưới), dán một dòng rồi bấm Enter.
+
+Windows (PowerShell):
+
+```powershell
+irm https://vndatahub.com/install.ps1 | iex
+```
+
+macOS, Linux:
+
+```bash
+curl -fsSL https://vndatahub.com/install.sh | sh
+```
+
+Lệnh hỏi **token kích hoạt**: lấy miễn phí ở [trang tài khoản](https://vndatahub.com/tai-khoan). Cài xong, mở cửa sổ mới, gõ
+`vndata-api` rồi mở liên kết hiện ra để vào trang quản lý.
+Muốn nhờ trợ lý AI cài giúp? Đưa cho nó link repo này: các bước nằm trong [`AGENTS.md`](AGENTS.md).
 
 > 🔑 **API key giống mật khẩu.** Không gửi cho người khác, không dán vào nhóm chat hay ô chat của AI.
 
@@ -192,8 +210,8 @@ Mỗi lỗi của vndata đều kèm **gợi ý cách sửa** (dòng `hint`) —
 
 ## 9. Câu hỏi thường gặp
 
-**vndata có miễn phí không?** Repo này (chiếc điều khiển) miễn phí mãi mãi. Kho vndata-api có bản dùng thử miễn phí,
-sau đó trả phí theo năm — xem [bảng giá](https://vndatahub.com/bang-gia).
+**vndata có miễn phí không?** Có. Cả repo này (chiếc điều khiển) và kho vndata-api đều miễn phí; mỗi tài khoản kích hoạt được
+tối đa 3 máy.
 
 **Dữ liệu lấy từ đâu?** Từ các nguồn chính thức mà chính bạn kết nối (ví dụ Open API của công ty chứng khoán bạn
 có tài khoản). Dữ liệu và chìa khoá của bạn nằm trên máy bạn, không gửi đi nơi khác.
