@@ -20,7 +20,7 @@ Hãy tưởng tượng:
 ```
 
 Repo này **miễn phí và mở cho mọi người** (giấy phép MIT): ai cũng được xem, dùng, sửa.
-Phần "kho" vndata-api là phần mềm riêng, **miễn phí**, tải tại **[vndatahub.com](https://vndatahub.com)**.
+Phần "kho" vndata-api là phần mềm riêng, có **gói Miễn phí** và các [gói trả phí](https://vndatahub.com/bang-gia), tải tại **[vndatahub.com](https://vndatahub.com)**.
 
 ## 2. Bạn cần chuẩn bị gì?
 
@@ -45,7 +45,7 @@ macOS, Linux:
 curl -fsSL https://vndatahub.com/install.sh | sh
 ```
 
-Lệnh hỏi **token kích hoạt**: lấy miễn phí ở [trang tài khoản](https://vndatahub.com/tai-khoan). Cài xong, mở cửa sổ mới, gõ
+Lệnh hỏi **token kích hoạt**: lấy ở [trang tài khoản](https://vndatahub.com/tai-khoan). Cài xong, mở cửa sổ mới, gõ
 `vndata-api` rồi mở liên kết hiện ra để vào trang quản lý.
 Muốn nhờ trợ lý AI cài giúp? Đưa cho nó link repo này: các bước nằm trong [`AGENTS.md`](AGENTS.md).
 
@@ -219,11 +219,12 @@ Mỗi lỗi của vndata đều kèm **gợi ý cách sửa** (dòng `hint`) —
 
 ## 9. Câu hỏi thường gặp
 
-**vndata có miễn phí không?** Có. Cả repo này (chiếc điều khiển) và kho vndata-api đều miễn phí; mỗi tài khoản kích hoạt được
-tối đa 3 máy.
+**vndata có miễn phí không?** Repo này (chiếc điều khiển) miễn phí và mở mã nguồn. Kho vndata-api có gói Miễn phí: chứng khoán Việt Nam qua khoá SSI, TCBS của bạn,
+Crypto, REST API và SDK, dùng trên một thiết bị cùng lúc. [Gói trả phí](https://vndatahub.com/bang-gia) thêm biểu đồ, backtest, trợ lý AI và dữ liệu thế giới.
 
 **Dữ liệu lấy từ đâu?** Từ các nguồn chính thức mà chính bạn kết nối (ví dụ Open API của công ty chứng khoán bạn
-có tài khoản). Dữ liệu và chìa khoá của bạn nằm trên máy bạn, không gửi đi nơi khác.
+có tài khoản). Chìa khoá SSI, TCBS và dữ liệu tải từ đó nằm trên máy bạn.
+Dữ liệu của gói trả phí do máy chủ vndata cung cấp.
 
 **Có dùng được ngôn ngữ khác ngoài Python không?** Có — thư mục [`typescript/`](typescript) dành cho JavaScript /
 TypeScript (dùng trên trang web, Node.js…).
