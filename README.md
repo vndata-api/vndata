@@ -150,6 +150,14 @@ bang = Market().equity("FPT").ohlcv(length="3M")        # cổ phiếu FPT
 bang = Market().index("VNINDEX").ohlcv(length=100)       # chỉ số VN-Index, 100 phiên gần nhất
 ```
 
+**Hàng hoá, CP Mỹ, Chỉ số, Forex, Polymarket, Memecoins, Vĩ mô, Trái phiếu, lịch kinh tế** (cần gói trả phí: tạo khoá API dữ liệu ở
+[trang tài khoản](https://vndatahub.com/tai-khoan), dán vào trang quản lý → **Nguồn dữ liệu**):
+
+```python
+bang = Market().world("NASDAQ:AAPL").ohlcv(length="1Y")   # Apple
+bang = Market().world("COMEX:GC1!").ohlcv(length="3M")    # vàng
+```
+
 **Đổi khoảng thời gian:**
 
 | Viết | Nghĩa |

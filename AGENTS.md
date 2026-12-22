@@ -22,8 +22,11 @@ Tài liệu: https://vndatahub.com/docs (bản cho AI: https://vndatahub.com/llm
 - Python: `from vndata import Market`; TypeScript: `import { Vndata } from "@vndata/sdk"`.
 - Mọi lỗi có `code` ổn định dạng `VNDATA_*` và `hint` cách sửa — hiển thị `hint` cho người dùng thay vì đoán.
 - Dữ liệu trả kèm nguồn (`df.attrs["source"]` / `provenance.source`): khi trích số liệu, ghi rõ nguồn và thời điểm.
-- Giá cổ phiếu tính bằng VND; thời gian là UTC.
-- Nếu người dùng dùng MCP: máy chủ có sẵn công cụ `get_bars`, `run_backtest`, `vn_market_rules`, `search_docs`,
+- Giá cổ phiếu Việt Nam tính bằng VND; thời gian là UTC.
+- Gói trả phí (Hàng hoá, CP Mỹ, Chỉ số, Forex, Polymarket, Memecoins, Vĩ mô, Trái phiếu, lịch kinh tế): mã viết `SÀN:MÃ`, `Market().world("NASDAQ:AAPL")`
+  hoặc `asset: "global"`. Đừng đoán mã: tìm bằng `Client().symbols("apple")`. Mỗi lần gọi tốn một lượt trong hạn mức, nên gộp nhiều mã
+  vào một lần `quotes(...)`. Polymarket: giá là xác suất 0–100 (%), chỉ nêu xác suất, không hướng dẫn đặt cược.
+- Nếu người dùng dùng MCP: máy chủ có sẵn công cụ `get_bars`, `run_backtest`, `find_global_symbols`, `get_global_data`, `vn_market_rules`, `search_docs`,
   `register_idea`, `run_gated_backtest`, `idea_status` — ưu tiên gọi trực tiếp thay vì viết lại.
 
 ## Giới hạn

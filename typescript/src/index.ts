@@ -57,6 +57,53 @@ export interface OhlcvParams {
   source?: string;
 }
 
+/** Trả về của các đường dẫn `/v1/global/*` (gói trả phí). */
+export interface GlobalPage<T> {
+  data: T[];
+  has_more?: boolean;
+}
+/** Mã `SÀN:MÃ`. */
+export interface GlobalSymbol {
+  symbol: string;
+  group: "commodity" | "us_stock" | "index" | "forex" | "polymarket" | "memecoin" | "macro" | "bond";
+  name: string | null;
+  category: string | null;
+  exchange: string | null;
+  market_hours: string | null;
+  active: boolean;
+}
+export interface GlobalQuote {
+  symbol: string;
+  price: number | null;
+  change_pct: number | null;
+  volume: number | null;
+  updated_at: string | null;
+}
+export interface DataPoint {
+  time: string;
+  value: number | null;
+  detail?: unknown;
+}
+export interface CalendarEvent {
+  time: string;
+  country: string | null;
+  currency: string | null;
+  title: string | null;
+  indicator: string | null;
+  importance: number | null;
+  period: string | null;
+  actual: number | null;
+  forecast: number | null;
+  previous: number | null;
+  unit: string | null;
+  scale: string | null;
+}
+export interface RangeParams {
+  start?: string;
+  end?: string;
+  limit?: number;
+}
+
 // Đọc biến môi trường trên Node mà không phụ thuộc kiểu của Node (SDK chạy được cả trên trình duyệt).
 const env = (k: string): string | undefined =>
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[k];
@@ -124,9 +171,56 @@ export class Vndata {
     });
   }
 
-  /** Backtest theo luật sàn VN, ví dụ `{ symbol: "BTCUSDT", asset: "crypto", strategy: { type: "macd" } }`. */
+  /** Backtest. Cổ phiếu Việt Nam theo luật sàn; Crypto và mã `SÀN:MÃ` có luật riêng. Ví dụ `{ symbol: "BTCUSDT", asset: "crypto", strategy: { type: "macd" } }`. */
   backtest(req: Omit<BacktestRequest, "asset"> & { asset?: string }): Promise<BacktestResponse> {
     return this.request("POST", "/v1/backtest", { asset: "stock", ...req });
+  }
+
+  // ---------- dữ liệu của gói trả phí ----------
+  // Cần khoá API dữ liệu (vdk_…) đã lưu ở trang quản lý → Nguồn dữ liệu. Nến: ohlcv({ asset: "global", symbol: "NASDAQ:AAPL" }).
+
+  private global<T>(path: string, query: Record<string, string | number | undefined> = {}): Promise<T> {
+    const q = Object.fromEntries(Object.entries(query).map(([k, v]) => [k, v === undefined ? undefined : String(v)]));
+    return this.request("GET", `/v1/global/${path}`, undefined, q);
+  }
+
+  /** Tìm mã `SÀN:MÃ`: Hàng hoá, CP Mỹ, Chỉ số, Forex, Polymarket, Memecoins, Vĩ mô, Trái phiếu. */
+  symbols(p: { search?: string; group?: GlobalSymbol["group"]; limit?: number; offset?: number } = {}): Promise<GlobalPage<GlobalSymbol>> {
+    return this.global("symbols", p);
+  }
+
+  /** Giá mới nhất, tối đa 200 mã mỗi lần. Polymarket: giá là xác suất 0–100 (%). */
+  quotes(symbols: string[]): Promise<GlobalPage<GlobalQuote> & { missing: string[] }> {
+    return this.global("quotes", { symbols: symbols.join(",") });
+  }
+
+  macroSeries(): Promise<GlobalPage<{ key: string; first: string; last: string }>> {
+    return this.global("macro/series");
+  }
+
+  /** Một chuỗi vĩ mô, ví dụ `us_dgs10`. Bỏ `start` thì lấy các điểm mới nhất. */
+  macro(series: string, p: RangeParams = {}): Promise<GlobalPage<DataPoint>> {
+    return this.global("macro", { series, ...p });
+  }
+
+  /** Lịch kinh tế, mặc định từ bây giờ. `importance`: 0 thấp, 1 vừa, 2 cao. */
+  calendar(p: RangeParams & { country?: string; importance?: number } = {}): Promise<GlobalPage<CalendarEvent>> {
+    return this.global("calendar", { ...p });
+  }
+
+  /** Các tài sản có dữ liệu Options (gói Cao cấp). */
+  optionsList(): Promise<GlobalPage<{ underlying: string; kind: string; first: string; last: string }>> {
+    return this.global("options");
+  }
+
+  /** Options của một tài sản, ví dụ `spx`, `gld`, `btc` (gói Cao cấp). */
+  options(underlying: string, kind: "chain" | "gex" | "flow" | "iv" = "chain", p: RangeParams = {}): Promise<GlobalPage<DataPoint>> {
+    return this.global(`options/${encodeURIComponent(underlying.toLowerCase())}/${kind}`, { ...p });
+  }
+
+  /** Gói và hạn mức API dữ liệu còn lại. Không tốn lượt gọi. */
+  dataUsage(): Promise<{ plan: string; used_today: number; left_today: number; left_this_minute: number }> {
+    return this.global("usage");
   }
 
   listKeys(): Promise<ApiKeyInfo[]> {

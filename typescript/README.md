@@ -23,6 +23,17 @@ try {
 }
 ```
 
+**Dữ liệu của gói trả phí** (Hàng hoá, CP Mỹ, Chỉ số, Forex, Polymarket, Memecoins, Vĩ mô, Trái phiếu, lịch kinh tế): dán khoá API dữ liệu (`vdk_…`) một lần
+vào trang quản lý → **Nguồn dữ liệu**, rồi:
+
+```ts
+await vn.ohlcv({ asset: "global", symbol: "NASDAQ:AAPL", start: "2026-01-01" });
+await vn.symbols({ search: "gold" });
+await vn.quotes(["COMEX:GC1!", "FX:EURUSD"]);
+await vn.macro("us_dgs10", { start: "2020-01-01" });
+await vn.calendar({ country: "US,VN", importance: 2 });
+```
+
 Phát triển:
 
 ```bash

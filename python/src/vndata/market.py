@@ -3,6 +3,7 @@
     Market("ssi").equity("FPT").ohlcv(start="2026-10-01", end="2026-10-30", interval="1D")
     Market().crypto("BTCUSDT").ohlcv(length="3M")
     Market().index("VNINDEX").ohlcv(length=100)        # 100 nến gần nhất
+    Market().world("NASDAQ:AAPL").ohlcv(length="1Y")   # gói trả phí
 """
 
 from __future__ import annotations
@@ -89,7 +90,7 @@ class _Instrument:
     history = ohlcv
 
     def backtest(self, strategy: dict, start=None, end=None, config: Optional[dict] = None, source: Optional[str] = None) -> dict:
-        """Backtest theo luật sàn VN, ví dụ ``.backtest({"type": "macd"})``."""
+        """Backtest, ví dụ ``.backtest({"type": "macd"})``."""
         return self._m.client.backtest(self.symbol, strategy, self.asset, _iso(start), _iso(end), source or self._m.source, config)
 
     def __repr__(self) -> str:
@@ -126,3 +127,9 @@ class Market:
 
     def crypto(self, symbol: str) -> _Instrument:
         return _Instrument(self, "crypto", symbol)
+
+    def world(self, symbol: str) -> _Instrument:
+        """Mã của gói trả phí, viết ``SÀN:MÃ``: Hàng hoá, CP Mỹ, Chỉ số, Forex, Polymarket, Memecoins,
+        Vĩ mô, Trái phiếu. Ví dụ ``world("NASDAQ:AAPL")``, ``world("COMEX:GC1!")`` (vàng).
+        Tìm mã: ``Client().symbols("apple")``. Polymarket: giá là xác suất 0–100 (%)."""
+        return _Instrument(self, "global", symbol)

@@ -52,6 +52,29 @@ class SdkTest(unittest.TestCase):
         self.assertEqual(len(df), 2)
         self.assertEqual(df["close"].tolist(), [2.0, 2.5])
 
+    def test_paid_plan_data(self):
+        seen = []
+
+        def handler(req):
+            seen.append(req.url)
+            if req.url.path.endswith("/ohlcv"):
+                return httpx.Response(200, json=BARS)
+            return httpx.Response(200, json={"data": [{"time": "2026-12-22T13:30:00.000Z", "title": "CPI"}], "has_more": True})
+
+        c = make_client(handler)
+        Market(client=c).world("comex:gc1!").ohlcv(length="1Y", interval="1W")
+        self.assertEqual(seen[-1].path, "/v1/market/global/COMEX:GC1!/ohlcv")
+        df = c.calendar(country="US,VN", importance=2)
+        self.assertEqual(dict(seen[-1].params), {"country": "US,VN", "importance": "2"})
+        self.assertEqual(str(df["time"].dt.tz), "UTC")
+        self.assertTrue(df.attrs["has_more"])
+        c.quotes("NASDAQ:AAPL", "FX:EURUSD")
+        self.assertEqual(seen[-1].params["symbols"], "NASDAQ:AAPL,FX:EURUSD")
+        self.assertEqual(c.options("SPX", limit=1)["data"][0]["title"], "CPI")
+        self.assertEqual(seen[-1].path, "/v1/global/options/spx/chain")
+        c.macro("us_dgs10")
+        self.assertEqual(dict(seen[-1].params), {"series": "us_dgs10"})
+
     def test_errors_carry_code_and_hint(self):
         def handler(req):
             return httpx.Response(400, json={"error": {"code": "VNDATA_INPUT_SOURCE", "message": "chưa có quy tắc", "hint": "Truyền ?source="}})

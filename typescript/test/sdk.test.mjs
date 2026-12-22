@@ -50,6 +50,19 @@ test("mcpTool gói JSON-RPC và đọc kết quả", async () => {
   assert.equal(JSON.parse(calls[0].init.body).method, "tools/call");
 });
 
+test("dữ liệu gói trả phí gọi đúng đường dẫn", async () => {
+  const { f, calls } = fakeFetch(() => ({ status: 200, body: { data: [], missing: [] } }));
+  const vn = new Vndata({ baseUrl: "http://x", apiKey: "k", fetch: f });
+  await vn.ohlcv({ asset: "global", symbol: "comex:gc1!" });
+  assert.match(calls[0].url, /\/v1\/market\/global\/COMEX%3AGC1!\/ohlcv/);
+  await vn.quotes(["NASDAQ:AAPL", "FX:EURUSD"]);
+  assert.equal(new URL(calls[1].url).searchParams.get("symbols"), "NASDAQ:AAPL,FX:EURUSD");
+  await vn.calendar({ country: "US", importance: 0 });
+  assert.equal(new URL(calls[2].url).search, "?country=US&importance=0");
+  await vn.options("SPX", "gex", { limit: 5 });
+  assert.equal(calls[3].url, "http://x/v1/global/options/spx/gex?limit=5");
+});
+
 test("thiếu API key báo lỗi ngay", () => {
   const old = process.env.VNDATA_API_KEY;
   delete process.env.VNDATA_API_KEY;

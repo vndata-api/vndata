@@ -26,6 +26,22 @@ r = m.crypto("BTCUSDT").backtest({"type": "rsi", "period": 14, "oversold": 30, "
 r["result"]["metrics"]["total_return_pct"]
 ```
 
+**Dữ liệu của gói trả phí** (Hàng hoá, CP Mỹ, Chỉ số, Forex, Polymarket, Memecoins, Vĩ mô, Trái phiếu, lịch kinh tế). Tạo khoá API dữ liệu (`vdk_…`) ở
+[trang tài khoản](https://vndatahub.com/tai-khoan), dán một lần vào trang quản lý → **Nguồn dữ liệu**, rồi:
+
+```python
+from vndata import Client, Market
+
+m.world("NASDAQ:AAPL").ohlcv(length="1Y")          # Apple
+m.world("COMEX:GC1!").ohlcv(length="3M", interval="4H")   # vàng
+c = Client()
+c.symbols("euro", group="forex")                   # tìm mã
+c.quotes("FX:EURUSD", "SP:SPX")                    # giá mới nhất
+c.macro("us_dgs10", start="2020-01-01")            # lợi suất trái phiếu Mỹ 10 năm
+c.calendar(country="US,VN", importance=2)          # lịch kinh tế
+c.data_usage()                                     # hạn mức còn lại
+```
+
 - Cột trả về: `time` (UTC), `open`, `high`, `low`, `close`, `volume`. Giá cổ phiếu tính bằng VND.
 - `interval`: `1m 5m 15m 30m 1H 4H 1D 1W 1M` (m = phút, M = tháng).
 - `length`: số nến (`100`, `"100b"`) hoặc khoảng thời gian (`"10d"`, `"2W"`, `"3M"`, `"1Y"`).

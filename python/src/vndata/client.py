@@ -129,18 +129,71 @@ class Client:
         source: Optional[str] = None,
         config: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """Backtest theo luật sàn VN. ``strategy`` ví dụ ``{"type": "rsi", "period": 14}``."""
+        """Backtest. Cổ phiếu Việt Nam theo luật sàn; Crypto và mã ``SÀN:MÃ`` có luật riêng. ``strategy`` ví dụ ``{"type": "rsi", "period": 14}``."""
         body: Dict[str, Any] = {"asset": asset, "symbol": symbol, "strategy": strategy}
         for k, v in (("start", start), ("end", end), ("source", source), ("config", config)):
             if v is not None:
                 body[k] = v
         return self._request("POST", "/v1/backtest", json=body)
 
+    # ---------- dữ liệu của gói trả phí ----------
+    # Cần khoá API dữ liệu (vdk_…) đã lưu ở trang quản lý → Nguồn dữ liệu.
+
+    def _global(self, path: str, **params: Any) -> Dict[str, Any]:
+        query = {k: str(v) for k, v in params.items() if v is not None}
+        return self._request("GET", f"/v1/global/{path}", params=query)
+
+    def symbols(self, search: Optional[str] = None, group: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None):
+        """Tìm mã ``SÀN:MÃ``. ``group``: commodity, us_stock, index, forex, polymarket, memecoin, macro, bond."""
+        return _table(self._global("symbols", search=search, group=group, limit=limit, offset=offset))
+
+    def quotes(self, *symbols: str):
+        """Giá mới nhất của nhiều mã: ``quotes("NASDAQ:AAPL", "COMEX:GC1!")``. Tối đa 200 mã mỗi lần."""
+        return _table(self._global("quotes", symbols=",".join(symbols)))
+
+    def macro_series(self):
+        """Danh sách chuỗi vĩ mô."""
+        return _table(self._global("macro/series"))
+
+    def macro(self, series: str, start: Optional[str] = None, end: Optional[str] = None, limit: Optional[int] = None):
+        """Một chuỗi vĩ mô, ví dụ ``macro("us_dgs10")``. Bỏ ``start`` thì lấy các điểm mới nhất."""
+        return _table(self._global("macro", series=series, start=start, end=end, limit=limit))
+
+    def calendar(self, start: Optional[str] = None, end: Optional[str] = None, country: Optional[str] = None, importance: Optional[int] = None, limit: Optional[int] = None):
+        """Lịch kinh tế, mặc định từ bây giờ. ``country="US,VN"``; ``importance``: 0 thấp, 1 vừa, 2 cao."""
+        return _table(self._global("calendar", start=start, end=end, country=country, importance=importance, limit=limit))
+
+    def options_list(self):
+        """Các tài sản có dữ liệu Options (gói Cao cấp)."""
+        return _table(self._global("options"))
+
+    def options(self, underlying: str, kind: str = "chain", start: Optional[str] = None, end: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, Any]:
+        """Options của một tài sản (gói Cao cấp), JSON gốc. ``kind``: chain, gex, flow, iv."""
+        return self._global(f"options/{underlying.lower()}/{kind}", start=start, end=end, limit=limit)
+
+    def data_usage(self) -> Dict[str, Any]:
+        """Gói và hạn mức API dữ liệu còn lại. Không tốn lượt gọi."""
+        return self._global("usage")
+
     def create_key(self, name: str, scopes: Optional[List[str]] = None, expires_in_days: Optional[int] = None) -> Dict[str, Any]:
         body: Dict[str, Any] = {"name": name, "scopes": scopes or ["read"]}
         if expires_in_days:
             body["expires_in_days"] = expires_in_days
         return self._request("POST", "/v1/keys", json=body)
+
+
+def _table(resp: Dict[str, Any]):
+    """``data`` dạng ``pandas.DataFrame`` (nếu có pandas) hoặc danh sách dict."""
+    rows = resp.get("data", [])
+    try:
+        import pandas as pd
+    except ImportError:
+        return rows
+    df = pd.DataFrame(rows)
+    if "time" in df and len(df):
+        df["time"] = pd.to_datetime(df["time"], utc=True, format="ISO8601")
+    df.attrs["has_more"] = resp.get("has_more", False)
+    return df
 
 
 def to_frame(resp: Dict[str, Any]):
